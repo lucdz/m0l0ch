@@ -1,0 +1,82 @@
+{
+  "/victim_laptop/Documents/work_notes.txt": {
+    "title": "Work Notes - May 2023",
+    "description": "Contains personal notes about work projects. Nothing immediately suspicious but timestamps interesting.",
+    "type": "CONTENT",
+    "confidence": 0.4,
+    "tags": ["document", "personal"],
+    "isKeyEvidence": false
+  },
+  "/victim_laptop/Documents/personal_diary.txt": {
+    "title": "Personal Diary - April to May 2023",
+    "description": "Diary entries showing victim's emotional state. Entry from May 14 mentions 'being watched' and 'strange emails'.",
+    "type": "CONTENT",
+    "confidence": 0.8,
+    "tags": ["diary", "personal", "threat"],
+    "isKeyEvidence": true
+  },
+  "/victim_laptop/Documents/bank_statements.pdf": {
+    "title": "Bank Statements PDF",
+    "description": "Financial records. Shows unusual withdrawal on May 13 - possibly related to blackmail?",
+    "type": "DIGITAL_TRACE",
+    "confidence": 0.6,
+    "tags": ["finance", "suspicious"],
+    "isKeyEvidence": false
+  },
+  "/victim_laptop/Emails/inbox.eml": {
+    "title": "Email Inbox Archive",
+    "description": "Inbox backup. Contains 124 emails spanning 6 months. Several emails have suspicious metadata with blank sender fields.",
+    "type": "DIGITAL_TRACE",
+    "confidence": 0.7,
+    "tags": ["email", "metadata", "communication"],
+    "isKeyEvidence": true
+  },
+  "/victim_laptop/Emails/sent.eml": {
+    "title": "Email Sent Folder",
+    "description": "Sent folder archive. Shows victim was researching security and antivirus. Last sent email (May 15) asks friend: 'Have you had weird emails?'",
+    "type": "CONTENT",
+    "confidence": 0.6,
+    "tags": ["email", "communication", "pattern"],
+    "isKeyEvidence": false
+  },
+  "/victim_laptop/Emails/suspicious_sender.eml": {
+    "title": "Suspicious Email - No Sender Name",
+    "description": "Single email with blank sender name field but valid SMTP timestamp. Contains only text: 'Stop digging. You know too much.' Headers reveal relay through anonymous proxy.",
+    "type": "DIGITAL_TRACE",
+    "confidence": 0.95,
+    "tags": ["threat", "email", "direct-contact"],
+    "isKeyEvidence": true
+  },
+  "/victim_laptop/Downloads/installer_unknown.exe": {
+    "title": "Unknown EXE Installer - May 13",
+    "description": "Executable file downloaded May 13. File hash: 7a4b2c9f... Analysis shows it's a keylogger variant. Probably installed voluntarily after social engineering.",
+    "type": "DIGITAL_TRACE",
+    "confidence": 0.9,
+    "tags": ["malware", "spyware", "timestamp"],
+    "isKeyEvidence": true
+  },
+  "/victim_laptop/Downloads/encrypted_file.bin": {
+    "title": "Encrypted Binary File",
+    "description": "Binary file, likely AES-256 encrypted. Downloaded May 12. Purpose unclear. Possible evidence cache or backup file.",
+    "type": "DIGITAL_TRACE",
+    "confidence": 0.3,
+    "tags": ["encryption", "suspicious"],
+    "isKeyEvidence": false
+  },
+  "/victim_laptop/System/system_logs.txt": {
+    "title": "System Event Logs",
+    "description": "Windows Event Viewer logs from May 2023. Shows 3 failed login attempts on May 14 at 02:34, 02:35, 02:36 - exactly spaced. Followed by successful login at 02:37 from ADMIN account.",
+    "type": "TEMPORAL",
+    "confidence": 0.85,
+    "tags": ["access", "login", "suspicious-pattern"],
+    "isKeyEvidence": true
+  },
+  "/victim_laptop/System/[Deleted Files]/recovered_fragment_1.dat": {
+    "title": "Recovered File Fragment #1",
+    "description": "Recovered from unallocated space. Contains partial text: '...will meet you at Café Sunrise 5PM'. Timestamp suggests May 13 preparation.",
+    "type": "TEMPORAL",
+    "confidence": 0.5,
+    "tags": ["recovered", "meeting-reference"],
+    "isKeyEvidence": false
+  }
+}

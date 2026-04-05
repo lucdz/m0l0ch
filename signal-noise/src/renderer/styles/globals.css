@@ -1,0 +1,59 @@
+/* Global Styles */
+
+:root {
+  --win95-surface: #c0c0c0;
+  --win95-highlight: #dfdfdf;
+  --win95-shadow: #808080;
+  --win95-dark-shadow: #000000;
+  --win95-face: #c0c0c0;
+  --win95-text: #000000;
+  --win95-title-bar: #000080;
+  --win95-title-text: #ffffff;
+  --win95-disabled: #c0c0c0;
+  --win95-disabled-text: #808080;
+  --evidence-card-bg: #0a0a0a;
+  --evidence-border: #333;
+  --doubt-color-low: #00aa00;
+  --doubt-color-mid: #ffaa00;
+  --doubt-color-high: #ff0000;
+  --font-family: 'MS Sans Serif', 'Trebuchet MS', sans-serif;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--win95-surface);
+  color: var(--win95-text);
+  font-family: var(--font-family);
+  font-size: 11px;
+  user-select: none;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Hide scrollbars by default on main elements */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--win95-surface);
+  border: 2px solid;
+  border-color: var(--win95-dark-shadow) var(--win95-highlight) var(--win95-highlight) var(--win95-dark-shadow);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--win95-highlight), var(--win95-surface));
+  border: 1px solid var(--win95-shadow);
+}

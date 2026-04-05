@@ -1,0 +1,130 @@
+/* Ending Screen */
+
+.ending-screen-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  font-family: 'Courier New', monospace;
+}
+
+.ending-screen {
+  background: #0a0a0a;
+  border: 3px solid #00ff00;
+  padding: 24px;
+  max-width: 600px;
+  width: calc(100% - 48px);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+  animation: screenGlitch 0.5s;
+}
+
+@keyframes screenGlitch {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ending-screen-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #fff;
+}
+
+.ending-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #00ff00;
+  text-align: center;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+  0%, 50%, 100% {
+    opacity: 1;
+  }
+  25%, 75% {
+    opacity: 0.8;
+  }
+}
+
+.ending-text {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #00ff00;
+  text-align: justify;
+}
+
+.ending-text p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.ending-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  border-top: 1px solid #00ff00;
+  padding-top: 12px;
+}
+
+.ending-stats {
+  font-size: 10px;
+  color: #888;
+  line-height: 1.8;
+  font-family: monospace;
+}
+
+.ending-button {
+  background: #001a00;
+  border: 2px solid #00ff00;
+  color: #00ff00;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-family: monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.ending-button:hover {
+  background: #00ff00;
+  color: #000;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+}
+
+.ending-button:active {
+  opacity: 0.8;
+}
+
+/* Typewriter effect (optional) */
+.ending-text-typewriter {
+  animation: typing 0.05s steps(1, end);
+}
+
+@keyframes typing {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

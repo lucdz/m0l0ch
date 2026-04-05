@@ -1,0 +1,1450 @@
+/* ============================================================
+   SIGNAL/NOISE — Windows 98 / XP Classic Interface
+   Pixel-perfect retro OS simulation
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap');
+
+/* ---- Design Tokens ---- */
+:root {
+  /* Win98/XP Core Palette */
+  --win-bg:           #c0c0c0;   /* classic silver surface */
+  --win-light:        #ffffff;   /* highlight edge */
+  --win-light2:       #dfdfdf;   /* inner highlight */
+  --win-mid:          #808080;   /* mid shadow */
+  --win-dark:         #404040;   /* shadow edge */
+  --win-black:        #000000;   /* outer frame */
+  --win-text:         #000000;
+  --win-disabled:     #808080;
+
+  /* Title bar — Windows XP Luna Blue */
+  --xp-title-start:  #0a246a;
+  --xp-title-mid:    #3a6ea5;
+  --xp-title-end:    #1084d7;
+  --xp-title-text:   #ffffff;
+
+  /* Active vs inactive titles */
+  --title-active-bg:   linear-gradient(180deg, #4994e6 0%, #1b5fbd 4%, #1b5fbd 96%, #0a246a 100%);
+  --title-inactive-bg: linear-gradient(180deg, #9db4d2 0%, #6d8bbc 4%, #6d8bbc 96%, #435d88 100%);
+
+  /* Desktop */
+  --desktop-bg:       #008080;   /* classic Win98 teal */
+
+  /* Start button */
+  --start-bg:         linear-gradient(180deg, #5cb85c 0%, #3a8a3a 45%, #2e762e 50%, #3a8a3a 100%);
+  --start-hover-bg:   linear-gradient(180deg, #6cd96c 0%, #4aa04a 45%, #3e8a3e 50%, #4aa04a 100%);
+  --start-active-bg:  linear-gradient(180deg, #2e762e 0%, #3a8a3a 50%, #5cb85c 100%);
+
+  /* Taskbar */
+  --taskbar-bg:       #d4d0c8;   /* Win XP taskbar colour */
+  --taskbar-top:      #0a246a;
+
+  /* App windows  */
+  --window-bg:        var(--win-bg);
+
+  /* Evidence board themed  */
+  --evidence-card-bg: #1a1a1a;
+  --evidence-border:  #444;
+  --doubt-low:        #00aa00;
+  --doubt-mid:        #ffaa00;
+  --doubt-high:       #ff0000;
+
+  /* Fonts */
+  --font-ui:  'MS Sans Serif', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+
+  /* Font sizes */
+  --fs-ui:    11px;
+  --fs-small: 10px;
+  --fs-title: 11px;
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--win-text);
+  background: var(--win-bg);
+  user-select: none;
+  cursor: default;
+  image-rendering: pixelated;
+}
+
+/* ============================================================
+   BEVEL / BORDER UTILITIES
+   Win98 3-D raised / sunken borders
+   ============================================================ */
+
+/* --- Raised (outset) panel --- */
+.bevel-raised {
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-dark);
+  background: var(--win-bg);
+}
+
+/* --- Sunken (inset) panel --- */
+.bevel-sunken {
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  box-shadow:
+    inset 1px 1px 0 var(--win-black),
+    inset -1px -1px 0 var(--win-light2);
+  background: #ffffff;
+}
+
+/* --- Flat inset field (text boxes) --- */
+.bevel-field {
+  border-top:   1px solid var(--win-dark);
+  border-left:  1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light2);
+  border-bottom:1px solid var(--win-light2);
+  background: #ffffff;
+}
+
+/* ============================================================
+   WIN98 BUTTON
+   ============================================================ */
+.btn-win {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 10px;
+  min-width: 75px;
+  min-height: 23px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--win-text);
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-dark);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: background 0.05s;
+}
+
+.btn-win:hover {
+  background: var(--win-light2);
+}
+
+.btn-win:active {
+  border-top:    2px solid var(--win-black);
+  border-left:   2px solid var(--win-black);
+  border-right:  2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow:
+    inset 1px 1px 0 var(--win-dark),
+    inset -1px -1px 0 var(--win-light2);
+  padding: 4px 9px 2px 11px; /* slight shift for pressed feel */
+}
+
+.btn-win:disabled,
+.btn-win[disabled] {
+  color: var(--win-mid);
+  text-shadow: 1px 1px 0 var(--win-light);
+  cursor: not-allowed;
+}
+
+/* Small button variant (toolbar) */
+.btn-win-sm {
+  min-width: auto;
+  min-height: 22px;
+  padding: 2px 6px;
+}
+
+/* ============================================================
+   INPUT FIELDS
+   ============================================================ */
+.input-win {
+  width: 100%;
+  padding: 2px 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--win-text);
+  background: #ffffff;
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  outline: none;
+}
+
+.input-win:focus {
+  outline: 1px dotted var(--win-dark);
+  outline-offset: -2px;
+}
+
+/* readonly address bar style */
+.input-win[readonly] {
+  background: var(--win-light2);
+}
+
+/* ============================================================
+   WINDOW FRAME  (Win98 / XP chrome)
+   ============================================================ */
+.win98-window {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  min-width: 200px;
+  min-height: 100px;
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow:
+    inset  1px  1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-dark),
+    4px 4px 8px rgba(0,0,0,0.35);
+}
+
+/* ============================================================
+   TITLE BAR — XP Luna Blue
+   ============================================================ */
+.win98-title-bar {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 3px 3px 3px 6px;
+  background: var(--title-active-bg);
+  /* subtle XP highlight stripe */
+  border-bottom: 1px solid #0a246a;
+  cursor: move;
+  user-select: none;
+  gap: 4px;
+}
+
+.win98-title-bar.inactive {
+  background: var(--title-inactive-bg);
+}
+
+/* Icon on left of title */
+.win98-title-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.5));
+}
+
+/* Title text */
+.win98-title-text {
+  flex: 1;
+  font-size: var(--fs-title);
+  font-weight: bold;
+  color: var(--xp-title-text);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.02em;
+}
+
+/* Control buttons container */
+.win98-title-buttons {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+/* Title bar control buttons — XP rounded */
+.win98-ctrl-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.05s;
+  color: white;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+/* Minimize */
+.win98-ctrl-btn.minimize {
+  background: linear-gradient(180deg, #6db1e8 0%, #3773bb 45%, #2a5fa6 50%, #3773bb 100%);
+}
+/* Maximize */
+.win98-ctrl-btn.maximize {
+  background: linear-gradient(180deg, #6db1e8 0%, #3773bb 45%, #2a5fa6 50%, #3773bb 100%);
+}
+/* Close — red */
+.win98-ctrl-btn.close {
+  background: linear-gradient(180deg, #e8726d 0%, #c03332 45%, #a82626 50%, #c03332 100%);
+}
+
+.win98-ctrl-btn:hover {
+  filter: brightness(1.15);
+}
+.win98-ctrl-btn:active {
+  filter: brightness(0.85);
+}
+
+/* Inner content pane */
+.win98-window-content {
+  flex: 1;
+  overflow: hidden;
+  /* inner 1px sunken border */
+  margin: 3px;
+  border-top:   1px solid var(--win-dark);
+  border-left:  1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom:1px solid var(--win-light);
+  background: var(--win-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status bar */
+.win98-statusbar {
+  height: 20px;
+  background: var(--win-bg);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px;
+  border-top: 1px solid var(--win-dark);
+  flex-shrink: 0;
+}
+
+.win98-statusbar-field {
+  flex: 1;
+  height: 14px;
+  padding: 0 4px;
+  font-size: var(--fs-small);
+  border-top:   1px solid var(--win-dark);
+  border-left:  1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom:1px solid var(--win-light);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 14px;
+}
+
+/* Resize grip */
+.win98-resize-grip {
+  width: 13px;
+  height: 13px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 1px,
+      var(--win-dark) 1px 2px,
+      transparent 2px 4px
+    );
+  cursor: se-resize;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   MENU BAR  (inside windows)
+   ============================================================ */
+.win98-menubar {
+  display: flex;
+  align-items: stretch;
+  height: 19px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-dark);
+  flex-shrink: 0;
+  font-size: var(--fs-ui);
+}
+
+.win98-menubar-item {
+  padding: 2px 8px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.win98-menubar-item:hover,
+.win98-menubar-item.active {
+  background: var(--xp-title-start);
+  color: white;
+}
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+.win98-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-dark);
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.win98-toolbar-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--win-dark);
+  box-shadow: 1px 0 0 var(--win-light);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   ADDRESS BAR
+   ============================================================ */
+.win98-addressbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-dark);
+  flex-shrink: 0;
+  font-size: var(--fs-ui);
+}
+
+.win98-addressbar-label {
+  white-space: nowrap;
+  font-size: var(--fs-ui);
+  flex-shrink: 0;
+}
+
+.win98-addressbar-input {
+  flex: 1;
+  height: 20px;
+  padding: 1px 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  background: #ffffff;
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  outline: none;
+}
+
+/* ============================================================
+   PANEL / SPLIT LAYOUTS
+   ============================================================ */
+.win98-panel {
+  background: var(--win-bg);
+  overflow: hidden;
+}
+
+.win98-panel-inset {
+  background: #ffffff;
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  overflow: auto;
+}
+
+/* ============================================================
+   SCROLLBARS — Win98 style (WebKit)
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--win-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--win-bg);
+  border-top:   1px solid var(--win-light);
+  border-left:  1px solid var(--win-light);
+  border-right: 1px solid var(--win-dark);
+  border-bottom:1px solid var(--win-dark);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-mid);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--win-light2);
+}
+
+::-webkit-scrollbar-button {
+  background: var(--win-bg);
+  border-top:   1px solid var(--win-light);
+  border-left:  1px solid var(--win-light);
+  border-right: 1px solid var(--win-dark);
+  border-bottom:1px solid var(--win-dark);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-mid);
+  display: block;
+  height: 17px;
+  width: 17px;
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--win-bg);
+}
+
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+.desktop {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  bottom: 30px; /* height of taskbar */
+  background: var(--desktop-bg);
+  overflow: hidden;
+}
+
+/* CRT overlay — subtle scanlines for atmosphere */
+.desktop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 1px,
+      rgba(0,0,0,0.04) 1px,
+      rgba(0,0,0,0.04) 2px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   DESKTOP ICONS
+   ============================================================ */
+.desktop-icon {
+  position: absolute;
+  width: 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  z-index: 1;
+}
+
+.desktop-icon:hover .desktop-icon-image {
+  filter: brightness(1.15);
+}
+
+.desktop-icon.selected {
+  background: rgba(0, 0, 128, 0.35);
+  border: 1px dotted rgba(255,255,255,0.8);
+}
+
+.desktop-icon-image {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.6));
+  transition: filter 0.05s;
+}
+
+.desktop-icon-label {
+  font-size: 11px;
+  color: #ffffff;
+  text-align: center;
+  text-shadow:
+    1px 1px 2px rgba(0,0,0,0.9),
+    -1px -1px 2px rgba(0,0,0,0.9),
+    1px -1px 2px rgba(0,0,0,0.9),
+    -1px 1px 2px rgba(0,0,0,0.9);
+  word-break: break-word;
+  max-width: 70px;
+  line-height: 1.2;
+  font-family: var(--font-ui);
+}
+
+.desktop-icon.selected .desktop-icon-label {
+  background: var(--xp-title-start);
+  color: white;
+  padding: 1px 2px;
+}
+
+/* ============================================================
+   TASKBAR  (Windows XP style)
+   ============================================================ */
+.win98-taskbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 30px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px;
+
+  /* XP Luna taskbar gradient */
+  background: linear-gradient(180deg,
+    #1f5fbf 0%,
+    #1058b3 5%,
+    #1463be 10%,
+    #0f55b0 45%,
+    #0d4fa8 50%,
+    #0f55b0 55%,
+    #1463be 90%,
+    #1058b3 95%,
+    #1f5fbf 100%
+  );
+
+  /* top highlight line */
+  border-top: 2px solid #2b80f0;
+}
+
+/* ---- START BUTTON ---- */
+.taskbar-start-btn {
+  height: 26px;
+  padding: 0 10px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 0 12px 12px 0;
+  font-size: 12px;
+  font-weight: bold;
+  font-family: var(--font-ui);
+  color: white;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  background: linear-gradient(180deg,
+    #4ab248 0%,
+    #3ca03a 45%,
+    #308030 50%,
+    #3ca03a 100%
+  );
+  border: 1px solid #1e5a1e;
+  border-radius: 0 12px 12px 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.3),
+    inset 0 -1px 0 rgba(0,0,0,0.2),
+    2px 0 4px rgba(0,0,0,0.3);
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+  letter-spacing: 0.03em;
+  margin-left: 0;
+  transition: filter 0.05s;
+}
+
+.taskbar-start-btn:hover {
+  filter: brightness(1.12);
+}
+
+.taskbar-start-btn:active,
+.taskbar-start-btn.active {
+  filter: brightness(0.9);
+  box-shadow:
+    inset 0 2px 3px rgba(0,0,0,0.3),
+    2px 0 4px rgba(0,0,0,0.3);
+}
+
+.taskbar-start-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));
+}
+
+/* Quick launch separator */
+.taskbar-sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(255,255,255,0.15);
+  box-shadow: 1px 0 0 rgba(0,0,0,0.25);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* ---- TASKBAR WINDOW BUTTON ---- */
+.taskbar-window-btn {
+  height: 22px;
+  min-width: 130px;
+  max-width: 160px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-ui);
+  color: white;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  border-radius: 3px;
+  flex-shrink: 0;
+
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.15) 0%,
+    rgba(255,255,255,0.05) 50%,
+    rgba(0,0,0,0.1) 51%,
+    rgba(255,255,255,0.05) 100%
+  );
+  border: 1px solid rgba(0,0,80,0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    inset 0 -1px 0 rgba(0,0,0,0.1);
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+  transition: filter 0.05s;
+}
+
+.taskbar-window-btn:hover {
+  filter: brightness(1.15);
+}
+
+.taskbar-window-btn:active,
+.taskbar-window-btn.active {
+  background: linear-gradient(180deg,
+    rgba(0,0,0,0.2) 0%,
+    rgba(0,0,0,0.05) 50%,
+    rgba(255,255,255,0.1) 51%,
+    rgba(0,0,0,0.05) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(0,0,0,0.3),
+    inset 0 -1px 0 rgba(255,255,255,0.05);
+}
+
+.taskbar-window-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-ui);
+}
+
+/* ---- TASKBAR SPACER ---- */
+.taskbar-spacer {
+  flex: 1;
+}
+
+/* ---- SYSTEM TRAY ---- */
+.taskbar-tray {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: rgba(0,0,80,0.25);
+  border: 1px solid rgba(0,0,80,0.4);
+  border-top: 1px solid rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+
+.tray-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.tray-icon:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.taskbar-clock {
+  font-size: var(--fs-small);
+  color: white;
+  min-width: 44px;
+  text-align: center;
+  cursor: default;
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+/* ============================================================
+   START MENU — Windows XP Style
+   ============================================================ */
+.start-menu {
+  position: fixed;
+  bottom: 32px;
+  left: 0;
+  z-index: 20000;
+  width: 310px;
+  background: var(--win-bg);
+  border: 2px solid var(--xp-title-start);
+  box-shadow:
+    4px -2px 8px rgba(0,0,0,0.4),
+    2px -1px 0 var(--win-light) inset;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+}
+
+/* XP top header bar */
+.start-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: linear-gradient(90deg,
+    #0a246a 0%,
+    #1b5fbd 50%,
+    #1084d7 100%
+  );
+  min-height: 48px;
+}
+
+.start-menu-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.5);
+  background: linear-gradient(135deg, #4db6ac, #006064);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.start-menu-username {
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+/* XP two-column layout */
+.start-menu-body {
+  display: flex;
+  flex: 1;
+}
+
+.start-menu-left {
+  flex: 1;
+  background: #ffffff;
+  border-right: 1px solid var(--win-mid);
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+.start-menu-right {
+  width: 130px;
+  background: linear-gradient(180deg, #d1e4f3 0%, #c0d9ee 100%);
+  padding: 6px 0;
+}
+
+/* Start menu pinned items (left panel - top) */
+.start-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--win-text);
+  font-size: var(--fs-ui);
+  transition: none;
+}
+
+.start-menu-item:hover {
+  background: var(--xp-title-mid);
+  color: white;
+}
+
+.start-menu-item:hover .start-menu-item-desc {
+  color: rgba(255,255,255,0.8);
+}
+
+.start-menu-item-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.start-menu-item-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.start-menu-item-label {
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.start-menu-item-desc {
+  font-size: 10px;
+  color: var(--win-mid);
+}
+
+/* Right panel items */
+.start-menu-right-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  color: #003399;
+  transition: none;
+}
+
+.start-menu-right-item:hover {
+  background: var(--xp-title-mid);
+  color: white;
+}
+
+.start-menu-right-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.start-menu-sep {
+  height: 1px;
+  background: var(--win-mid);
+  margin: 4px 8px;
+  opacity: 0.4;
+}
+
+/* XP bottom strip */
+.start-menu-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 8px;
+  background: linear-gradient(90deg,
+    #0a246a 0%,
+    #1b5fbd 50%,
+    #1084d7 100%
+  );
+  border-top: 1px solid var(--xp-title-start);
+}
+
+.start-menu-footer-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: var(--fs-ui);
+  color: white;
+  cursor: pointer;
+  border-radius: 3px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.2) 0%,
+    rgba(255,255,255,0.05) 100%
+  );
+  border: 1px solid rgba(255,255,255,0.3);
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+  transition: filter 0.05s;
+}
+
+.start-menu-footer-btn:hover {
+  filter: brightness(1.2);
+}
+
+/* ============================================================
+   CONTEXT MENU
+   ============================================================ */
+.context-menu {
+  position: fixed;
+  z-index: 25000;
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    2px 2px 4px rgba(0,0,0,0.3);
+  min-width: 160px;
+  padding: 2px 0;
+  font-size: var(--fs-ui);
+  font-family: var(--font-ui);
+}
+
+.context-menu-item {
+  padding: 4px 28px 4px 24px;
+  cursor: pointer;
+  color: var(--win-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  position: relative;
+}
+
+.context-menu-item-icon {
+  position: absolute;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.context-menu-item:hover {
+  background: var(--xp-title-start);
+  color: white;
+}
+
+.context-menu-item.disabled {
+  color: var(--win-mid);
+  cursor: default;
+}
+
+.context-menu-item.disabled:hover {
+  background: transparent;
+  color: var(--win-mid);
+}
+
+.context-menu-sep {
+  height: 1px;
+  background: var(--win-dark);
+  box-shadow: 0 1px 0 var(--win-light);
+  margin: 3px 2px;
+}
+
+/* ============================================================
+   FILE TREE
+   ============================================================ */
+.file-tree {
+  background: #ffffff;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  overflow: auto;
+  height: 100%;
+}
+
+.file-tree-item {
+  line-height: 1.6;
+}
+
+.file-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.file-tree-row:hover {
+  background: #316ac5;
+  color: white;
+}
+
+.file-tree-row.selected {
+  background: #316ac5;
+  color: white;
+}
+
+.file-tree-expand {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  border: 1px solid var(--win-mid);
+  background: white;
+  color: var(--win-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.file-tree-expand:hover {
+  background: var(--win-light2);
+}
+
+/* ============================================================
+   LIST VIEW (File explorer right pane)
+   ============================================================ */
+.listview {
+  background: #ffffff;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  overflow: auto;
+  height: 100%;
+}
+
+.listview-header {
+  display: grid;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-dark);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.listview-header-cell {
+  padding: 3px 6px;
+  font-weight: bold;
+  font-size: var(--fs-ui);
+  border-right: 2px solid var(--win-light);
+  border-top: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  cursor: default;
+  user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--win-bg);
+}
+
+.listview-row {
+  display: grid;
+  border-bottom: 1px solid #e8e8e8;
+  cursor: pointer;
+  align-items: center;
+}
+
+.listview-row:hover {
+  background: #e0e8ff;
+}
+
+.listview-row.selected {
+  background: #316ac5;
+  color: white;
+}
+
+.listview-cell {
+  padding: 2px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-ui);
+}
+
+/* ============================================================
+   EMAIL CLIENT
+   ============================================================ */
+.email-folder-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  border-bottom: 1px solid #e0e0e0;
+  user-select: none;
+}
+
+.email-folder-item:hover {
+  background: #316ac5;
+  color: white;
+}
+
+.email-folder-item.active {
+  background: #316ac5;
+  color: white;
+  font-weight: bold;
+}
+
+.email-list-row {
+  display: grid;
+  padding: 3px 6px;
+  gap: 6px;
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  border-bottom: 1px solid #e0e0e0;
+  align-items: center;
+}
+
+.email-list-row:hover {
+  background: #dde9ff;
+}
+
+.email-list-row.selected {
+  background: #316ac5;
+  color: white;
+}
+
+.email-list-row.unread {
+  font-weight: bold;
+}
+
+/* ============================================================
+   EVIDENCE BOARD  (Game-specific dark theme panel)
+   ============================================================ */
+.evidence-card {
+  background: #111;
+  border: 1px solid #333;
+  padding: 8px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 1px;
+  transition: border-color 0.15s;
+}
+
+.evidence-card:hover {
+  border-color: #777;
+  background: #1a1a1a;
+}
+
+.evidence-card-type {
+  font-size: 9px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.evidence-card-title {
+  font-weight: bold;
+  color: #e0e0e0;
+  font-size: 12px;
+  margin: 3px 0;
+}
+
+.evidence-card-source {
+  font-size: 9px;
+  color: #555;
+}
+
+/* ---- DOUBT METER ---- */
+.doubt-meter {
+  width: 100%;
+  height: 14px;
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  position: relative;
+  overflow: hidden;
+}
+
+.doubt-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg,
+    var(--doubt-low) 0%,
+    var(--doubt-mid) 60%,
+    var(--doubt-high) 100%
+  );
+  transition: width 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+/* ---- PROGRESS BAR ---- */
+.progress-bar {
+  width: 100%;
+  height: 16px;
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-dark);
+  border-left:  2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom:2px solid var(--win-light);
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #000080 0px,
+    #1084d7 10px,
+    #000080 10px,
+    #1084d7 20px
+  );
+  background-size: 20px 100%;
+  width: 0%;
+  transition: width 0.3s ease;
+  animation: progress-march 0.8s linear infinite;
+}
+
+@keyframes progress-march {
+  from { background-position: 0 0; }
+  to   { background-position: 20px 0; }
+}
+
+/* ============================================================
+   DIALOG / MODAL
+   ============================================================ */
+.win98-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30000;
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow:
+    inset 1px 1px 0 var(--win-light2),
+    inset -1px -1px 0 var(--win-dark),
+    4px 4px 8px rgba(0,0,0,0.5);
+  min-width: 300px;
+  font-family: var(--font-ui);
+}
+
+.win98-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 29999;
+  background: transparent;
+}
+
+.win98-dialog-content {
+  padding: 16px 12px 8px;
+}
+
+.win98-dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+/* ============================================================
+   MISCELLANEOUS UTILITIES
+   ============================================================ */
+.win-separator-h {
+  height: 1px;
+  background: var(--win-dark);
+  box-shadow: 0 1px 0 var(--win-light);
+  margin: 4px 0;
+}
+
+.win-separator-v {
+  width: 1px;
+  background: var(--win-dark);
+  box-shadow: 1px 0 0 var(--win-light);
+  margin: 0 4px;
+  height: 20px;
+  align-self: center;
+}
+
+.win-groupbox {
+  border-top:   1px solid var(--win-dark);
+  border-left:  1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom:1px solid var(--win-light);
+  padding: 12px 8px 8px;
+  margin-top: 8px;
+  position: relative;
+}
+
+.win-groupbox-label {
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  padding: 0 4px;
+  background: var(--win-bg);
+  font-size: var(--fs-ui);
+}
+
+/* Flex helpers */
+.d-flex        { display: flex; }
+.flex-col      { flex-direction: column; }
+.flex-1        { flex: 1; }
+.align-center  { align-items: center; }
+.gap-2         { gap: 2px; }
+.gap-4         { gap: 4px; }
+.overflow-h    { overflow: hidden; }
+.overflow-a    { overflow: auto; }
+.h-full        { height: 100%; }
+.w-full        { width: 100%; }
+.p-2           { padding: 2px; }
+.p-4           { padding: 4px; }
+
+/* ============================================================
+   BACKWARD-COMPAT ALIASES
+   (keep old class names working)
+   ============================================================ */
+.button-win       { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 8px; font-family: 'MS Sans Serif', 'Segoe UI', sans-serif; font-size: 11px; background: var(--win-bg); border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light); border-right: 2px solid var(--win-black); border-bottom: 2px solid var(--win-black); box-shadow: inset 1px 1px 0 var(--win-light2), inset -1px -1px 0 var(--win-dark); cursor: pointer; user-select: none; white-space: nowrap; color: #000; min-width: 75px; }
+.win-border       { border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light); border-right: 2px solid var(--win-black); border-bottom: 2px solid var(--win-black); box-shadow: inset 1px 1px 0 var(--win-light2), inset -1px -1px 0 var(--win-dark); background: var(--win-bg); }
+.win-border-inset { border-top: 2px solid var(--win-dark); border-left: 2px solid var(--win-dark); border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); background: #fff; }
+.win-content      { flex: 1; background: var(--win-bg); overflow: auto; }
+
+/* Ensure old .button-win class still renders a button */
+button.button-win, .button-win {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 10px;
+  min-width: 60px;
+  min-height: 23px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--win-text);
+  background: var(--win-bg);
+  border-top:   2px solid var(--win-light);
+  border-left:  2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom:2px solid var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-light2), inset -1px -1px 0 var(--win-dark);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background 0.05s;
+}
+
+button.button-win:hover, .button-win:hover {
+  background: var(--win-light2);
+}
+
+button.button-win:active, .button-win:active {
+  border-top:    2px solid var(--win-black);
+  border-left:   2px solid var(--win-black);
+  border-right:  2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-light2);
+}
